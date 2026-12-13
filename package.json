@@ -1,0 +1,23 @@
+{
+  "name": "neka-blade",
+  "version": "0.5.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node scripts/run-checks.mjs unit",
+    "test:browser": "node scripts/run-checks.mjs browser",
+    "test:animation": "node src/rendering/tests/animation-browser.mjs",
+    "test:expedition": "node tests/integration/expedition-browser.mjs",
+    "test:rapier": "node src/weapons/rapier/tests/rapier-browser.mjs",
+    "test:hammer": "node src/weapons/hammer/tests/hammer-browser.mjs",
+    "test:models": "node tests/integration/model-preview-browser.mjs",
+    "check:structure": "node scripts/check-structure.mjs",
+    "format": "prettier --write \"src/**/*.{js,mjs,css}\" \"tests/**/*.mjs\" \"scripts/**/*.mjs\" server.mjs package.json .prettierrc.json",
+    "format:check": "prettier --check \"src/**/*.{js,mjs,css}\" \"tests/**/*.mjs\" \"scripts/**/*.mjs\" server.mjs package.json .prettierrc.json"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "prettier": "3.7.4"
+  }
+}

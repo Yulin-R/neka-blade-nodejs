@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/icon.svg" />
+    <title>巡行刀 · 0.6模型预览</title>
+    <link rel="stylesheet" href="../../preview/model-preview.css" />
+  </head>
+  <body>
+    <main>
+      <div class="topline">
+        <p class="eyebrow">NEKA BLADE / LIVE MODEL PREVIEW</p>
+        <a href="/index.html">返回游戏</a>
+      </div>
+      <h1 id="page-title">巡行刀</h1>
+      <p class="lede">
+        直接引用游戏当前模型与动作源码。保存源文件后约两秒自动更新，保留当前查看设置。
+      </p>
+      <div class="sync">
+        <output id="sync-status" aria-live="polite">正在加载模型…</output>
+        <label><input id="watch-source" type="checkbox" checked /> 自动同步</label>
+        <button id="refresh-source" type="button">重新加载源码</button>
+      </div>
+      <div id="preview-app"><p class="blank-note">正在载入当前模型…</p></div>
+      <noscript><p class="file-notice">请启用JavaScript，并通过本地服务访问预览。</p></noscript>
+    </main>
+    <script type="module">
+      if (location.protocol === 'file:') {
+        document.getElementById('sync-status').textContent = '请通过本地服务打开';
+        document.getElementById('preview-app').innerHTML =
+          '<p class="file-notice">在项目根目录运行 <code>npm start</code>，然后打开 <a href="http://127.0.0.1:4173/src/weapons/blade/preview.html">本页的本地预览地址</a>。模型通过模块直接引用，需要使用该地址。</p>';
+      } else {
+        const { startPreview } = await import('../../preview/preview-loader.js');
+        startPreview({
+          kind: 'weapon',
+          id: 'blade',
+          sources: {
+            武器模型: './blade-visual.js',
+            动作姿态: './blade-pose.js',
+            武器数据: './blade-data.js',
+          },
+          load: async () => {
+            const [visual, pose, data] = await Promise.all([
+              import('./blade-visual.js'),
+              import('./blade-pose.js'),
+              import('./blade-data.js'),
+            ]);
+            return {
+              drawWeapon: visual.drawWeapon,
+              weaponVisual: visual.weaponVisual,
+              weaponMotion: pose.weaponMotion,
+              weaponData: data.weaponData,
+            };
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
