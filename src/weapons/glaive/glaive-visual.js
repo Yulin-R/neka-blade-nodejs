@@ -7,15 +7,15 @@ export const weaponVisual = {
   // 是否采用双手辅助持握
   twoHanded: true,
   // 轻击挥光半径（表现像素）
-  lightRadius: 48,
+  lightRadius: 34,
   // 重击挥光半径（表现像素）
-  heavyRadius: 55,
+  heavyRadius: 49,
 };
 
 // 来源：main/docs/design/weapon-references-20261210/assets.json → longblade。
-// 每行是 [x, y, 宽, 高, 颜色]；以main握点为原点，等比适配0.6的武器长度。
+// 每行是 [x, y, 宽, 高, 颜色]；握点为原点，按当前攻击姿态缩放。
 const MODEL_GRIP = [32, 52];
-const MODEL_SCALE = 49 / 46;
+const MODEL_SCALE = 38 / 46;
 const MODEL_BOXES = [
   [33, 6, 1, 1, '#161c29'],
   [32, 7, 4, 1, '#161c29'],

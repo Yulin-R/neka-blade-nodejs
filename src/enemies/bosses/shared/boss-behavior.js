@@ -14,6 +14,7 @@ export function updateBossBehavior(rate, profile, cycle) {
       b.seals = 0;
       b.state = 'idle';
       b.t = 0;
+      b.rangedHeavyHitGroups = new Set();
       this.emit('core-close', b.x, b.y + 2);
     }
     return;

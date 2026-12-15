@@ -14,6 +14,9 @@ export const HAMMER_MOVES = {
       end: 42,
       // 前方判定距离（世界单位）
       range: 2,
+      maxTargets: 1,
+      hitShape: 'slam',
+      thickness: 0.38,
       // 相对攻击中心的纵向下界
       low: -0.9,
       // 相对攻击中心的纵向上界
@@ -33,7 +36,10 @@ export const HAMMER_MOVES = {
       // 完整动作总帧数
       end: 48,
       // 前方判定距离（世界单位）
-      range: 2.2,
+      range: 2,
+      maxTargets: 1,
+      hitShape: 'slam',
+      thickness: 0.38,
       // 相对攻击中心的纵向下界
       low: -0.9,
       // 相对攻击中心的纵向上界
@@ -54,6 +60,9 @@ export const HAMMER_MOVES = {
       end: 42,
       // 前方判定距离（世界单位）
       range: 2,
+      maxTargets: 1,
+      hitShape: 'slam',
+      thickness: 0.42,
       // 相对攻击中心的纵向下界
       low: -1.2,
       // 相对攻击中心的纵向上界
@@ -74,6 +83,9 @@ export const HAMMER_MOVES = {
       end: 84,
       // 前方判定距离（世界单位）
       range: 2.8,
+      maxTargets: 2,
+      hitShape: 'slam',
+      thickness: 0.52,
       // 相对攻击中心的纵向下界
       low: -1,
       // 相对攻击中心的纵向上界
@@ -95,7 +107,7 @@ export const weaponData = {
   moves: HAMMER_MOVES,
 };
 export const weaponGuide = {
-  light: '两段重砸、空中砸击，正面可破盾',
-  heavy: '原地重砸，一击破盾并击杀盾卫，收招较长',
+  light: '两段重砸、空中砸击，正面可破盾，每段最多命中1个目标',
+  heavy: '原地重砸，一击破盾并击杀盾卫，最多命中2个目标，收招较长',
   boss: '核心暴露时，近战重击可处决',
 };

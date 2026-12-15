@@ -45,7 +45,7 @@ export function meleeCandidate(g, e, p, cfg, rate, turnDelay = 0) {
   const dir = dx < 0 ? -1 : 1;
   if (
     dy < 1.5 &&
-    Math.abs(dx) <= cfg.alert &&
+    (Math.abs(dx) <= cfg.alert || e.alerted) &&
     segmentBox(e.x, e.y + 0.9, p.x, p.y + 0.9, g.wall) === null
   ) {
     if (e.dir !== dir) {

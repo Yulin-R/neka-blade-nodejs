@@ -13,7 +13,11 @@ export const RAPIER_MOVES = {
       // 完整动作总帧数
       end: 13,
       // 前方判定距离（世界单位）
-      range: 1.6,
+      range: 2.83,
+      maxTargets: 1,
+      hitShape: 'slash',
+      swingFrom: 0.5,
+      swingTo: -0.4,
       // 相对攻击中心的纵向下界
       low: -0.45,
       // 相对攻击中心的纵向上界
@@ -31,7 +35,11 @@ export const RAPIER_MOVES = {
       // 完整动作总帧数
       end: 15,
       // 前方判定距离（世界单位）
-      range: 1.8,
+      range: 2.83,
+      maxTargets: 1,
+      hitShape: 'slash',
+      swingFrom: 0.65,
+      swingTo: -0.55,
       // 相对攻击中心的纵向下界
       low: -0.5,
       // 相对攻击中心的纵向上界
@@ -49,7 +57,11 @@ export const RAPIER_MOVES = {
       // 完整动作总帧数
       end: 15,
       // 前方判定距离（世界单位）
-      range: 1.6,
+      range: 2.83,
+      maxTargets: 1,
+      hitShape: 'slash',
+      swingFrom: 0.35,
+      swingTo: -0.8,
       // 相对攻击中心的纵向下界
       low: -0.8,
       // 相对攻击中心的纵向上界
@@ -68,6 +80,10 @@ export const RAPIER_MOVES = {
       end: 29,
       // 前方判定距离（世界单位）
       range: 4,
+      maxTargets: 3,
+      hitShape: 'thrust',
+      thickness: 0.08,
+      hitY: -0.15,
       // 相对攻击中心的纵向下界
       low: -0.3,
       // 相对攻击中心的纵向上界
@@ -87,7 +103,7 @@ export const weaponData = {
   moves: RAPIER_MOVES,
 };
 export const weaponGuide = {
-  light: '两段短幅快劈、空中劈',
-  heavy: '原地窄直刺，可破盾，同线有效范围内无额外上限，每个目标只命中一次',
+  light: '两段短幅快劈、空中劈，每段最多命中1个目标',
+  heavy: '原地窄直刺，可破盾，最多命中3个目标，每个目标只命中一次',
   boss: '核心暴露时，近战重击可处决',
 };

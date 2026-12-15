@@ -187,6 +187,7 @@ export class Game {
         stunMax: 0,
         flashUntil: 0,
         seals: 0,
+        rangedHeavyHitGroups: new Set(),
         cycle: 0,
         attackId: null,
         move: null,
@@ -327,6 +328,9 @@ export class Game {
       p.dir = Math.sign(input.move);
     }
     this.inputs(input);
+    if (p.action) {
+      p.action.previousPosition = { x: p.x, y: p.y, t: p.action.t };
+    }
     this.movePlayer(input.move || 0);
     if (
       interact &&
@@ -374,7 +378,7 @@ export class Game {
   // 导出独立快照，供试玩记录和远征账本使用。
   report() {
     return {
-      version: '0.5.1',
+      version: '0.7.0',
       stage: this.options.room ? 'DEMO_BATTLE' : 'W0',
       spec: '2026-12-05 v0.1',
       debug: this.options.debug ? { ...this.options.debug } : null,

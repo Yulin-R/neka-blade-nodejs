@@ -382,7 +382,7 @@ function continueRun() {
     focusCanvas();
     toast(
       r.stage === 'boss'
-        ? '首领：招架 / 反弹三次 → 核心暴露时重斩处决'
+        ? '首领：招架 / 反弹三次 → 核心暴露时近战重斩处决；远程重击需两轮命中'
         : '新房间 · 护势、专注与冷却恢复',
       2500,
     );
@@ -594,7 +594,7 @@ function presentCombatEvents() {
     if (e.type === 'core-open') {
       toast(
         WEAPONS[game.player.weapon].ranged
-          ? '核心暴露 · 继续远程削血压制'
+          ? '核心暴露 · 远程重击命中两轮可击破核心'
           : '三次共鸣 · 核心暴露！用重斩处决',
         2500,
       );

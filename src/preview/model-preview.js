@@ -167,7 +167,7 @@ export function mountPreview(config) {
   }
   const title = config.kind === 'weapon' ? WEAPONS[config.id].name : CHARACTERS[config.id].name;
   $('page-title').textContent = title + ' · 模型预览';
-  document.title = title + ' · 0.6模型预览';
+  document.title = title + ' · 0.7.0模型预览';
   const controls = element('section', { className: 'controls', ariaLabel: '预览设置' });
   controls.append(
     field(

@@ -210,7 +210,7 @@ export function createHudUI(context) {
       $('boss-fill').style.width = `${Math.max(0, (b.hp / b.maxHp) * 100)}%`;
       $('boss-instruction').textContent =
         b.state === 'exposed'
-          ? `核心暴露 ${(b.stun / 60).toFixed(1)}s · ${ranged ? '远程继续削血' : '近身重斩处决'}`
+          ? `核心暴露 ${(b.stun / 60).toFixed(1)}s · ${ranged ? `远程重击命中 ${b.rangedHeavyHitGroups?.size || 0}/2` : '近身重斩处决'}`
           : b.state === 'attack'
             ? `${b.move.name} · ${b.move.kind === 'doom' ? '离开红区，或在落雷时闪避' : b.move.kind === 'sigil' ? '符箭可反弹' : '可招架，或闪避绕背'}`
             : ranged

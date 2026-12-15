@@ -91,7 +91,7 @@ export class Session {
   // 导出独立快照，供试玩记录和远征账本使用。
   report() {
     return {
-      version: '0.5.1',
+      version: '0.7.0',
       stage: 'DEMO',
       debug: this.debug ? { ...this.debug } : null,
       ledger: this.run.report(),

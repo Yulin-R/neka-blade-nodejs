@@ -1,8 +1,55 @@
 // 玩家与敌人的有效命中、盾牌、伤害、处决、护势和死亡结算。
-import { overlap, hurtbox, segmentBox, attackBox, wallMove } from '../core/core-collision.js';
+import {
+  overlap,
+  hurtbox,
+  segmentBox,
+  attackBox,
+  meleeAttackEnvelope,
+  meleeShapeOverlap,
+  wallMove,
+} from '../core/core-collision.js';
 import { damageForQuality } from '../weapons/shared/weapon-damage.js';
 import { combatRulesFor } from '../weapons/weapon-registry.js';
 import { ENEMY, isRanged } from '../enemies/enemies-index.js';
+
+function nearestDistance(player, enemy) {
+  const box = hurtbox(enemy);
+  const dx = Math.max(box.left - player.x, 0, player.x - box.right);
+  const py = player.y + 0.9;
+  const dy = Math.max(box.bottom - py, 0, py - box.top);
+  return Math.hypot(dx, dy);
+}
+
+function attackTieRank(actionId, enemyId) {
+  // 每次动作都会得到不同、可复现的随机顺序，避免同帧并列目标总偏向数组首项。
+  let hash = 2166136261;
+  for (const char of `${actionId}:${enemyId}`) {
+    hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  }
+  return hash >>> 0;
+}
+
+function nearestFirst(targets, player, action) {
+  const ranked = targets
+    .map((enemy) => ({ enemy, distance: nearestDistance(player, enemy) }))
+    .sort((a, b) => a.distance - b.distance);
+  const result = [];
+  for (let start = 0; start < ranked.length; ) {
+    let end = start + 1;
+    while (end < ranked.length && ranked[end].distance - ranked[start].distance <= 0.01) {
+      end++;
+    }
+    result.push(
+      ...ranked
+        .slice(start, end)
+        .sort((a, b) => attackTieRank(action.id, a.enemy.id) - attackTieRank(action.id, b.enemy.id))
+        .map((entry) => entry.enemy),
+    );
+    start = end;
+  }
+  return result;
+}
+
 export const methods = {
   // 查询普通怪或首领近战是否正处有效区间。
   enemyActive(e) {
@@ -43,6 +90,9 @@ export const methods = {
       const breaks = kind === 'heavy' || attack?.breakShield;
       e.impact.kind = breaks ? 'break' : 'block';
       if (breaks) {
+        if (!isRanged(e)) {
+          e.alerted = true;
+        }
         const weaponStun = combatRulesFor(this.options.weapon).shieldBreakStun;
         const boonStun = this.options.boon === 'breaker' ? 18 : 0;
         this.stagger(e, weaponStun + boonStun);
@@ -54,10 +104,25 @@ export const methods = {
         return false;
       }
     }
+    if (e.kind !== 'boss' && !isRanged(e)) {
+      e.alerted = true;
+    }
     if (e.kind === 'boss' && kind === 'reflect') {
       this.resonate(e);
     }
+    const remoteCoreHit =
+      e.kind === 'boss' &&
+      e.state === 'exposed' &&
+      kind === 'heavy' &&
+      ['bow', 'staff'].includes(attack?.projectileSource);
+    if (remoteCoreHit) {
+      e.rangedHeavyHitGroups ??= new Set();
+      e.rangedHeavyHitGroups.add(attack.projectileVolleyId || id);
+    }
     if (e.kind === 'boss' && e.state === 'exposed' && kind === 'heavy' && power === undefined) {
+      e.hp = 0;
+      this.emit('execute', e.x, e.y + 2);
+    } else if (remoteCoreHit && e.rangedHeavyHitGroups.size >= 2) {
       e.hp = 0;
       this.emit('execute', e.x, e.y + 2);
     } else if (e.kind === 'shield' && attack?.executeShield) {
@@ -95,19 +160,22 @@ export const methods = {
     const a = p.action;
     const m = a && this.moves[a.kind];
     if (m?.range && this.active(a)) {
-      const box = attackBox({ ...p, dir: a.dir }, m.range, m.low, m.high);
-      const targets = this.enemies.filter(
-        (e) =>
-          e.alive &&
-          !a.hits.has(e.id) &&
-          overlap(box, hurtbox(e)) &&
-          segmentBox(p.x, p.y + 0.9, e.x, e.y + 0.9, this.wall) === null,
+      const previous = a.previousPosition?.t === a.t ? a.previousPosition : p;
+      const sweptEnvelope = meleeAttackEnvelope(p, m, a, previous);
+      const targets = nearestFirst(
+        this.enemies.filter(
+          (e) =>
+            e.alive &&
+            !a.hits.has(e.id) &&
+            overlap(sweptEnvelope, hurtbox(e)) &&
+            meleeShapeOverlap(p, m, a, hurtbox(e), previous) &&
+            segmentBox(p.x, p.y + 0.9, e.x, e.y + 0.9, this.wall) === null,
+        ),
+        p,
+        a,
       );
-      if (m.thrust || m.maxTargets) {
-        targets.sort((left, right) => Math.abs(left.x - p.x) - Math.abs(right.x - p.x));
-      }
       for (const e of targets) {
-        if (a.hits.size >= (m.maxTargets ?? Infinity)) {
+        if (a.hits.size >= (m.maxTargets ?? (a.kind === 'heavy' ? 2 : 1))) {
           break;
         }
         // A shield consumes a target slot too; the cap lasts for the entire action.
@@ -127,7 +195,11 @@ export const methods = {
           if (shot.wall === null || target.t < shot.wall) {
             const kind = shot.kind || 'reflect';
             if (
-              this.hitEnemy(target.e, shot.px, kind, shot.id, shot.power, shot.traits) &&
+              this.hitEnemy(target.e, shot.px, kind, shot.id, shot.power, {
+                ...shot.traits,
+                projectileSource: shot.source,
+                projectileVolleyId: shot.volleyId,
+              }) &&
               kind === 'reflect' &&
               this.options.boon === 'reflector'
             ) {

@@ -2,7 +2,7 @@
 import { drawEnemy, drawBoss, drawBossTelegraph } from '../enemies/shared/enemy-visuals.js';
 import { ENEMY, isRanged } from '../enemies/enemies-index.js';
 import { PLATFORMS } from '../world/world-defaults.js';
-import { hurtbox } from '../core/core-collision.js';
+import { hurtbox, meleeSweepSegments } from '../core/core-collision.js';
 import { S, H, X, Y } from './world-coordinates.js';
 import { rect, poly, outline as OUTLINE } from './drawing-tools.js';
 import { MAPS } from '../world/world-maps.js';
@@ -1163,6 +1163,21 @@ export class Renderer {
   // 绘制真实受击框与实体墙用于诊断。
   drawDebug(g) {
     const c = this.ctx;
+    const action = g.player.action;
+    const move = action && g.moves[action.kind];
+    if (move?.range && g.active(action)) {
+      const previous = action.previousPosition?.t === action.t ? action.previousPosition : g.player;
+      c.save();
+      c.strokeStyle = '#72f1d0';
+      c.lineWidth = 3;
+      c.beginPath();
+      for (const segment of meleeSweepSegments(g.player, move, action, previous)) {
+        c.moveTo(X(segment.x0), Y(segment.y0));
+        c.lineTo(X(segment.x1), Y(segment.y1));
+      }
+      c.stroke();
+      c.restore();
+    }
     c.lineWidth = 1;
     c.strokeStyle = '#89ffe6';
     c.strokeRect(X(g.player.x - 0.35), Y(g.player.y + 1.8), X(0.7), X(1.8));

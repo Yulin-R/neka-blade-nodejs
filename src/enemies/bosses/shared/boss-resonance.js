@@ -12,6 +12,7 @@ export const methods = {
       b.t = 0;
       b.stun = 180;
       b.stunMax = 180;
+      b.rangedHeavyHitGroups = new Set();
       this.emit('core-open', b.x, b.y + 2);
     }
   },
