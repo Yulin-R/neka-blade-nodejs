@@ -13,6 +13,6 @@ export const weaponMotion = {
   heavyDown: 0.2,
   // 有效动作中手臂前伸像素
   reach: 0,
-  secondReach: 3,
-  heavyReach: 10,
+  secondReach: 0,
+  heavyReach: 13,
 };

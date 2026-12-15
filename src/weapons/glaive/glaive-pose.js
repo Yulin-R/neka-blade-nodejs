@@ -13,4 +13,8 @@ export const weaponMotion = {
   heavyDown: 0.5,
   // 有效动作中手臂前伸像素
   reach: 12,
+  // 第二段补足比第一段更远的剑尖距离
+  secondReach: 16,
+  // 重击保留长剑实体，同时由更长的挥光补足范围
+  heavyReach: 14,
 };

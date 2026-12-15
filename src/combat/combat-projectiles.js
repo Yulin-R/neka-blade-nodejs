@@ -15,11 +15,12 @@ export const methods = {
   ) {
     const p = this.player;
     const aim = shotAim(p);
-    const groupHits = new Set();
+    const volleyId = this.id();
     for (const spread of angles) {
       const angle = Math.atan2(aim.dy, aim.dx) + spread;
       this.projectiles.push({
         id: this.id(),
+        volleyId,
         source,
         owner: 'player',
         kind,
@@ -31,7 +32,7 @@ export const methods = {
         vy: Math.sin(angle) * speed,
         life,
         pierce,
-        hitIds: source === 'staff' ? groupHits : new Set(),
+        hitIds: new Set(),
       });
     }
     this.emit('shot', p.x, p.y + 1, source);

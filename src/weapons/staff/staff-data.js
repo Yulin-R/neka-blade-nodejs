@@ -5,66 +5,72 @@ export const STAFF_MOVES = {
   ...{
     light1: {
       // 起手/首次生效帧
-      start: 16,
+      start: 19,
       // 近战有效帧数；远程另按发射时点处理
       active: 1,
       // 完整动作总帧数
-      end: 34,
+      end: 38,
       projectile: true,
       // 基础伤害；品质和天赋在结算时修正
-      power: 1,
+      power: 1.2,
       // 基础移动或弹体速度（单位/秒）
-      speed: 13,
+      speed: 14,
       // 弹体存续的逻辑帧数
-      life: 54,
+      life: 36,
+      // 发射后允许闪避取消
+      cancel: 29,
     },
     light2: {
       // 起手/首次生效帧
-      start: 18,
+      start: 21,
       // 近战有效帧数；远程另按发射时点处理
       active: 1,
       // 完整动作总帧数
-      end: 36,
+      end: 40,
       projectile: true,
       // 基础伤害；品质和天赋在结算时修正
-      power: 1,
+      power: 1.2,
       // 基础移动或弹体速度（单位/秒）
-      speed: 13,
+      speed: 14,
       // 弹体存续的逻辑帧数
-      life: 54,
+      life: 36,
+      // 发射后允许闪避取消
+      cancel: 31,
     },
     air: {
       // 起手/首次生效帧
-      start: 16,
+      start: 19,
       // 近战有效帧数；远程另按发射时点处理
       active: 1,
       // 完整动作总帧数
-      end: 34,
+      end: 38,
       projectile: true,
       // 基础伤害；品质和天赋在结算时修正
-      power: 1,
+      power: 1.2,
       // 基础移动或弹体速度（单位/秒）
-      speed: 13,
+      speed: 14,
       // 弹体存续的逻辑帧数
-      life: 54,
+      life: 36,
+      // 发射后允许闪避取消
+      cancel: 29,
     },
     heavy: {
       // 起手/首次生效帧
-      start: 36,
+      start: 34,
       // 近战有效帧数；远程另按发射时点处理
       active: 1,
       // 完整动作总帧数
-      end: 60,
+      end: 58,
       projectile: true,
       // 基础伤害；品质和天赋在结算时修正
       power: 2,
       // 基础移动或弹体速度（单位/秒）
-      speed: 10,
+      speed: 11,
       // 弹体存续的逻辑帧数
-      life: 60,
+      life: 42,
       fan: true,
       // 允许闪避取消的动作帧
-      cancel: 52,
+      cancel: 44,
     },
   },
 };
@@ -78,6 +84,6 @@ export const weaponData = {
 };
 export const weaponGuide = {
   light: '星光弹、空中射击',
-  heavy: '蓄力三向散射，可破盾，同一目标每轮只受伤一次',
-  boss: '蓄力命中按当前伤害结算；不能远程处决核心',
+  heavy: '三向散射，同一轮的多颗弹体可重复命中同一目标',
+  boss: '核心暴露时连续命中两轮重击可击破核心',
 };

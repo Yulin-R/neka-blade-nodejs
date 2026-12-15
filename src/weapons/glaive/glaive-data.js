@@ -17,6 +17,10 @@ export const LONG_MOVES = {
       end: 30,
       // 前方判定距离（世界单位）
       range: 3.2,
+      maxTargets: 1,
+      hitShape: 'slash',
+      swingFrom: 0.9,
+      swingTo: -0.85,
       // 相对攻击中心的纵向下界
       low: -0.9,
       // 相对攻击中心的纵向上界
@@ -34,7 +38,11 @@ export const LONG_MOVES = {
       // 完整动作总帧数
       end: 38,
       // 前方判定距离（世界单位）
-      range: 3.7,
+      range: 3.4,
+      maxTargets: 1,
+      hitShape: 'slash',
+      swingFrom: 1.2,
+      swingTo: -0.9,
       // 相对攻击中心的纵向下界
       low: -0.9,
       // 相对攻击中心的纵向上界
@@ -52,7 +60,11 @@ export const LONG_MOVES = {
       // 完整动作总帧数
       end: 28,
       // 前方判定距离（世界单位）
-      range: 3,
+      range: 3.2,
+      maxTargets: 1,
+      hitShape: 'slash',
+      swingFrom: 0.7,
+      swingTo: -1.15,
       // 相对攻击中心的纵向下界
       low: -1.6,
       // 相对攻击中心的纵向上界
@@ -71,6 +83,10 @@ export const LONG_MOVES = {
       end: 56,
       // 前方判定距离（世界单位）
       range: 4.2,
+      maxTargets: 2,
+      hitShape: 'slash',
+      swingFrom: 1.1,
+      swingTo: -1.05,
       // 相对攻击中心的纵向下界
       low: -1,
       // 相对攻击中心的纵向上界
@@ -100,7 +116,7 @@ export const weaponData = {
   moves: LONG_MOVES,
 };
 export const weaponGuide = {
-  light: '两段大幅下劈、空中斩',
-  heavy: '踏步重劈，可破盾',
+  light: '两段大幅下劈、空中斩，每段最多命中1个目标',
+  heavy: '踏步重劈，可破盾，最多命中2个目标',
   boss: '核心暴露时，近战重击可处决',
 };
