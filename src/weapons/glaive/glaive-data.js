@@ -113,6 +113,11 @@ export const weaponData = {
     name: '坠星长刀',
     description: '双手下劈 · 远距踏斩',
   },
+  tags: [
+    'type_combat:melee', // 战斗类别：近战
+    'type_family:blade', // 武器大类：刀类
+    'type_weapon:longblade', // 武器细类：长刀
+  ],
   moves: LONG_MOVES,
 };
 export const weaponGuide = {

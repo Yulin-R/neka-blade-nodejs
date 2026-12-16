@@ -2,8 +2,13 @@
 import { drawEnemy, drawBoss, drawBossTelegraph } from '../enemies/shared/enemy-visuals.js';
 import { ENEMY, isRanged } from '../enemies/enemies-index.js';
 import { PLATFORMS } from '../world/world-defaults.js';
-import { hurtbox, meleeSweepSegments } from '../core/core-collision.js';
-import { S, H, X, Y } from './world-coordinates.js';
+import {
+  hurtbox,
+  meleeSweepSegments,
+  meleeSweepPolygons,
+  meleeAttackEnvelope,
+} from '../core/core-collision.js';
+import { S, H, X, Y, SPRITE_SCALE } from './world-coordinates.js';
 import { rect, poly, outline as OUTLINE } from './drawing-tools.js';
 import { MAPS } from '../world/world-maps.js';
 import { heroPose, drawHero, impactPose } from '../characters/characters-visual-index.js';
@@ -803,7 +808,7 @@ export class Renderer {
     ) {
       c.globalAlpha = 0.45;
     }
-    c.scale(a.dir * 3, 3);
+    c.scale(a.dir * SPRITE_SCALE, SPRITE_SCALE);
     c.rotate(recoil.angle * a.dir);
     const pose = {
       step: moving ? Math.sin(frame * 0.3) * 1.5 : 0,
@@ -1168,6 +1173,22 @@ export class Renderer {
     if (move?.range && g.active(action)) {
       const previous = action.previousPosition?.t === action.t ? action.previousPosition : g.player;
       c.save();
+      const envelope = meleeAttackEnvelope(g.player, move, action, previous);
+      c.beginPath();
+      c.rect(
+        X(envelope.left),
+        Y(envelope.top),
+        X(envelope.right - envelope.left),
+        X(envelope.top - envelope.bottom),
+      );
+      c.clip();
+      c.fillStyle = '#72f1d025';
+      for (const polygon of meleeSweepPolygons(g.player, move, action, previous)) {
+        c.beginPath();
+        polygon.forEach((p, i) => (i ? c.lineTo(X(p.x), Y(p.y)) : c.moveTo(X(p.x), Y(p.y))));
+        c.closePath();
+        c.fill();
+      }
       c.strokeStyle = '#72f1d0';
       c.lineWidth = 3;
       c.beginPath();

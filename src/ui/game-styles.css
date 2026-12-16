@@ -1930,9 +1930,63 @@ legend {
 
 /* 武器品质收藏列表。 */
 .camp-weapons {
+  display: block;
+}
+.weapon-index-filters {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 11px;
+  padding: 8px;
+  border: 1px solid #496b65;
+  background: #19313e;
+}
+.weapon-index-row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.weapon-index-label {
+  color: #b5cbbb;
+  font-size: 9px;
+}
+.weapon-index-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.weapon-index-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 25px;
+  padding: 4px 8px;
+  border: 1px solid #55786d;
+  color: #c5d8cb;
+  font-size: 9px;
+}
+.weapon-index-option small {
+  color: #8fa99d;
+  font-size: 8px;
+}
+.weapon-index-option.active {
+  border-color: #e1c487;
+  color: #f0dcad;
+  background: #38554d;
+}
+.weapon-index-option.active small {
+  color: #ead7aa;
+}
+.weapon-index-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
+}
+.weapon-index-empty {
+  grid-column: 1 / -1;
+  margin: 8px 0;
+  color: #b1ccbe;
+  font-size: 9px;
 }
 .armory-card {
   padding: 10px;
@@ -2073,7 +2127,7 @@ legend {
   .talent-tree {
     grid-template-columns: repeat(3, 1fr);
   }
-  .camp-weapons {
+  .weapon-index-cards {
     gap: 6px;
   }
   .armory-card {
@@ -2364,5 +2418,259 @@ legend {
   }
   .weapon-picker > select {
     height: 29px;
+  }
+}
+
+/* 20-slot archive: compact status-only cards in the existing pixel-dialog system. */
+.save-overlay {
+  justify-content: center;
+  padding: 14px;
+  background: #102b38c9;
+}
+.save-manager-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 13px;
+  width: min(1320px, 98%);
+  height: min(724px, 96%);
+  padding: 19px 22px 16px;
+  overflow: hidden;
+}
+.save-manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #68878a;
+  padding: 0 1px 10px;
+}
+.save-manager-header h2 {
+  margin: 3px 0 1px;
+  font-size: 22px;
+}
+.save-manager-header .muted {
+  margin: 0;
+  color: #f0d39b;
+}
+.save-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 8px 10px;
+  min-height: 0;
+}
+.save-slot-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  padding: 8px 10px 7px;
+  text-align: left;
+  border: 1px solid #718e8d;
+  background: #203f4d;
+  box-shadow: inset 0 0 0 2px #193744;
+  color: #f2f2d9;
+}
+.save-slot-card:hover {
+  background: #2a4d5a;
+}
+.save-slot-card.is-current {
+  border-left: 4px solid #f0d39b;
+  background: #294957;
+}
+.save-slot-card.is-selected {
+  outline: 2px solid #f0d39b;
+  outline-offset: -3px;
+}
+.save-slot-card.is-empty {
+  background: #1c3946;
+  color: #c2d1c9;
+}
+.save-slot-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #b9d1ca;
+  font-size: 9px;
+  letter-spacing: 0.6px;
+}
+.save-slot-badge {
+  padding: 2px 5px;
+  border: 1px solid #708c88;
+  color: #cadbd0;
+  font-size: 8px;
+  letter-spacing: 0;
+}
+.save-slot-badge.current {
+  border-color: #e4c78f;
+  color: #f0d39b;
+}
+.save-slot-badge.debug {
+  border-color: #d6ad6e;
+  color: #f0d39b;
+}
+.save-slot-card > strong {
+  align-self: center;
+  overflow: hidden;
+  color: #f3efda;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.save-slot-description {
+  overflow: hidden;
+  color: #afc9be;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.save-slot-card.is-empty .save-slot-description {
+  color: #91aaa7;
+}
+.save-manager-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  border-top: 1px solid #68878a;
+  padding-top: 9px;
+}
+.save-manager-footer > p {
+  margin: 0;
+  min-width: 0;
+  color: #bdd2c8;
+  font-size: 9px;
+  line-height: 1.5;
+}
+.save-manager-actions,
+.save-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.save-quiet-button,
+.save-delete-button {
+  min-width: 96px;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid #9db6ae;
+  background: #284a58;
+  box-shadow: 2px 3px #122e3b;
+  color: #f2f2d9;
+  font-size: 10px;
+}
+.save-manager-actions .primary,
+.save-confirm-actions .primary {
+  width: auto;
+  min-width: 116px;
+  height: 36px;
+  padding: 0 13px;
+  font-size: 10px;
+}
+.save-delete-button {
+  border-color: #c48d7d;
+  color: #f2c2a8;
+}
+.save-quiet-button:disabled,
+.save-delete-button:disabled,
+.save-manager-actions .primary:disabled {
+  border-color: #526e75;
+  background: #263f49;
+  box-shadow: none;
+  color: #80969a;
+  cursor: default;
+}
+.save-confirm-overlay {
+  justify-content: center;
+  z-index: 25;
+  background: #102b38d9;
+}
+.save-confirm-panel {
+  width: min(540px, 90%);
+  padding: 25px 30px 22px;
+}
+.save-confirm-panel h2 {
+  margin: 9px 0 12px;
+}
+.save-confirm-message {
+  min-height: 52px;
+  margin: 0 0 17px;
+  color: #c5d9cf;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.save-confirm-actions {
+  justify-content: flex-end;
+  border-top: 1px solid #69888a;
+  padding-top: 13px;
+}
+.save-confirm-actions .primary.save-danger {
+  border-color: #f2c2a8;
+  background: #9b5146;
+  box-shadow: inset -2px -3px #723b38;
+  color: #fff0dc;
+}
+.save-confirm-actions .primary.save-danger:hover {
+  background: #b65e50;
+}
+
+@media (max-width: 1050px) {
+  .save-manager-panel {
+    height: min(724px, 97%);
+    padding: 14px 15px 12px;
+    gap: 9px;
+  }
+  .save-slot-grid {
+    gap: 6px;
+  }
+  .save-slot-card {
+    padding: 6px 7px;
+  }
+  .save-manager-footer {
+    gap: 8px;
+  }
+  .save-quiet-button,
+  .save-delete-button {
+    min-width: 78px;
+    padding: 0 7px;
+    font-size: 9px;
+  }
+}
+@media (max-height: 760px) {
+  .save-manager-panel {
+    height: 96%;
+    gap: 6px;
+    padding-top: 10px;
+    padding-bottom: 9px;
+  }
+  .save-manager-header {
+    padding-bottom: 5px;
+  }
+  .save-manager-header h2 {
+    font-size: 19px;
+  }
+  .save-slot-grid {
+    gap: 5px 7px;
+  }
+  .save-slot-card {
+    padding: 4px 7px;
+  }
+  .save-slot-card > strong {
+    font-size: 11px;
+  }
+  .save-slot-description {
+    font-size: 8px;
+  }
+  .save-manager-footer {
+    min-height: 40px;
+    padding-top: 5px;
+  }
+  .save-quiet-button,
+  .save-delete-button,
+  .save-manager-actions .primary {
+    height: 31px;
   }
 }

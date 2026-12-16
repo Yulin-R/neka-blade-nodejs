@@ -81,6 +81,11 @@ export const weaponData = {
     description: '直线快箭 · 蓄力贯穿破盾',
     ranged: true,
   },
+  tags: [
+    'type_combat:ranged', // 战斗类别：远程
+    'type_family:bow', // 武器大类：弓类
+    'type_weapon:piercing_bow', // 武器细类：穿透弓
+  ],
   moves: BOW_MOVES,
 };
 export const weaponGuide = {

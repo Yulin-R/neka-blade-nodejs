@@ -80,6 +80,11 @@ export const weaponData = {
     description: '星光弹 · 蓄力三向散射破盾',
     ranged: true,
   },
+  tags: [
+    'type_combat:ranged', // 战斗类别：远程
+    'type_family:staff', // 武器大类：法杖类
+    'type_weapon:three_way_staff', // 武器细类：三向法杖
+  ],
   moves: STAFF_MOVES,
 };
 export const weaponGuide = {

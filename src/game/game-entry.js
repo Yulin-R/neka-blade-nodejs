@@ -3,6 +3,7 @@ import { createResultsUI } from '../ui/results/results-ui.js';
 import { createHudUI } from '../ui/hud/hud-ui.js';
 import { createAtlasUI } from '../ui/atlas/atlas-ui.js';
 import { createCampUI } from '../ui/camp/camp-ui.js';
+import { createSaveManagerUI } from '../ui/save/save-manager-ui.js';
 import { createGameLoop } from './game-loop.js';
 import { Game } from '../combat/combat-controller.js';
 import { hitsForLevels } from '../combat/combat-constants.js';
@@ -85,6 +86,25 @@ const { refreshCollection, saveCamp, renderCamp, openCamp, closeCamp } = createC
   },
   setPreviewWeapon(value) {
     previewWeapon = value;
+  },
+});
+const saveManager = createSaveManagerUI({
+  $,
+  input,
+  get profile() {
+    return profile;
+  },
+  get started() {
+    return started;
+  },
+  toast,
+  setActiveProfile(value) {
+    profile = loadProfile(JSON.stringify(value));
+    selectedWeapon = profile.loadout.weapon;
+    selectedCharacter = profile.loadout.character;
+    selectedQuality = profile.loadout.quality;
+    previewWeapon = selectedWeapon;
+    refreshCollection();
   },
 });
 const { renderAtlas } = createAtlasUI({
@@ -234,7 +254,15 @@ function toCamp() {
   game = new Game({ debug: debugSettings });
   handledEventIds.clear();
   panelStage = null;
-  for (const id of ['pause-dialog', 'help-dialog', 'node-dialog', 'result-dialog', 'map-dialog']) {
+  for (const id of [
+    'pause-dialog',
+    'help-dialog',
+    'node-dialog',
+    'result-dialog',
+    'map-dialog',
+    'save-dialog',
+    'save-confirm-dialog',
+  ]) {
     $(id).classList.add('hidden');
   }
   $('menu').classList.remove('hidden');
@@ -663,6 +691,8 @@ function navigateMenus() {
         closeCamp();
       } else if (overlay.id === 'map-dialog') {
         closeMap();
+      } else if (overlay.id === 'save-dialog' || overlay.id === 'save-confirm-dialog') {
+        saveManager.back();
       }
     }
   }
@@ -670,6 +700,14 @@ function navigateMenus() {
 }
 // 处理地图、暂停、指南和重试快捷键。
 function handleShortcuts() {
+  if (saveManager.isOpen()) {
+    if (input.pause) saveManager.back();
+    input.pause = false;
+    input.help = false;
+    input.map = false;
+    input.retry = false;
+    return;
+  }
   if (input.map) {
     input.map = false;
     if (!$('map-dialog').classList.contains('hidden')) {
@@ -680,7 +718,12 @@ function handleShortcuts() {
   }
   if (input.pause) {
     input.pause = false;
-    if (!$('map-dialog').classList.contains('hidden')) {
+    if (
+      !$('save-confirm-dialog').classList.contains('hidden') ||
+      !$('save-dialog').classList.contains('hidden')
+    ) {
+      saveManager.back();
+    } else if (!$('map-dialog').classList.contains('hidden')) {
       closeMap();
     } else if (!$('camp-dialog').classList.contains('hidden')) {
       closeCamp();

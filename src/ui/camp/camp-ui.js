@@ -6,7 +6,14 @@ import {
   TALENTS,
   characterBuild,
 } from '../../characters/characters-index.js';
-import { WEAPONS, WEAPON_GUIDES, damageForQuality } from '../../weapons/weapons-index.js';
+import {
+  WEAPONS,
+  WEAPON_GUIDES,
+  WEAPON_TAGS,
+  buildWeaponTagIndex,
+  damageForQuality,
+  weaponsForTagFilters,
+} from '../../weapons/weapons-index.js';
 import { QUALITIES } from '../../weapons/weapon-qualities.js';
 import {
   collectionPoints,
@@ -14,6 +21,7 @@ import {
   ownedQuality,
 } from '../../weapons/weapon-collection.js';
 import { writeProfile } from '../../save/save-storage.js';
+import { readSaveSlots } from '../../save/save-slots.js';
 import { amount } from '../ui-format.js';
 /**
  * @param {object} context 入口提供的实时状态；静态配置由本模块直接导入。
@@ -31,9 +39,64 @@ import { amount } from '../ui-format.js';
  */
 export function createCampUI(context) {
   const { $, renderer, input } = context;
+  const weaponFilters = { combat: 'all', family: 'all' };
+
+  // 将两个独立标签索引交叉筛选，细类标签不参与收藏分组。
+  function renderWeaponCollection() {
+    const indexes = {
+      combat: buildWeaponTagIndex(WEAPONS, 'combat'),
+      family: buildWeaponTagIndex(WEAPONS, 'family'),
+    };
+    const renderFilterRow = (dimensionId) => {
+      const dimension = WEAPON_TAGS[dimensionId];
+      const selected = weaponFilters[dimensionId];
+      const options = [
+        { value: 'all', label: '全部', weaponIds: Object.keys(WEAPONS) },
+        ...indexes[dimensionId],
+      ];
+      return `<div class="weapon-index-row"><span class="weapon-index-label">${dimension.label}</span><div class="weapon-index-options">${options
+        .map(
+          (option) =>
+            `<button type="button" class="weapon-index-option ${selected === option.value ? 'active' : ''}" data-weapon-tag-filter="${dimensionId}" data-tag-value="${option.value}" aria-pressed="${selected === option.value}">${option.label}<small>${option.weaponIds.length}</small></button>`,
+        )
+        .join('')}</div></div>`;
+    };
+    const selectedWeapons = weaponsForTagFilters(WEAPONS, weaponFilters);
+    const cards = Object.entries(selectedWeapons)
+      .map(
+        ([id, weapon]) =>
+          `<article class="armory-card ${id === context.selectedWeapon ? 'selected' : ''}"><b>${weapon.name}</b><p>${weapon.description}</p>${Object.entries(
+            QUALITIES,
+          )
+            .map(([quality, config]) => {
+              const points = context.profile.collection[id][quality];
+              const owned = ownedQuality(context.profile, id, quality);
+              return `<button data-weapon="${id}" data-quality="${quality}" style="--quality:${config.color}" ${owned ? '' : 'disabled'} class="quality-pick ${context.selectedWeapon === id && context.selectedQuality === quality ? 'equipped' : ''}">${config.name} ×${Math.floor(points / 100)} <small>${amount(points % 100)}/100${context.selectedWeapon === id && context.selectedQuality === quality ? ' · 已装备' : ''}</small></button>`;
+            })
+            .join('')}</article>`,
+      )
+      .join('');
+    $('camp-weapons').innerHTML =
+      `<div class="weapon-index-filters">${renderFilterRow('combat')}${renderFilterRow('family')}</div><div class="weapon-index-cards">${cards || '<p class="weapon-index-empty">没有符合这组标签的武器。</p>'}</div>`;
+  }
+
+  $('camp-weapons').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-weapon-tag-filter]');
+    if (!button) {
+      return;
+    }
+    weaponFilters[button.dataset.weaponTagFilter] = button.dataset.tagValue;
+    renderWeaponCollection();
+  });
 
   // 更新主菜单武器预览、解锁状态及人物/被动/F技能摘要。
   function refreshCollection() {
+    try {
+      const state = readSaveSlots();
+      $('current-save-summary').textContent = `当前存档 ${String(state.activeId).padStart(2, '0')}`;
+    } catch {
+      $('current-save-summary').textContent = '存档读取失败';
+    }
     const picker = $('weapon-select');
     picker.innerHTML = Object.entries(WEAPONS)
       .map(
@@ -120,20 +183,7 @@ export function createCampUI(context) {
       const locked = !t.requires.every((r) => config.talents.includes(r));
       return `<button data-talent="${t.id}" class="talent ${learned ? 'learned' : ''}" style="--row:${t.row}" ${learned || locked || config.points < t.cost ? 'disabled' : ''}><small>${t.requires.length ? `↑ ${t.requires.map((r) => TALENTS.find((t) => t.id === r).name).join(' + ')}` : '起点'}</small><b>${t.name} ${learned ? '✓' : `${t.cost}点`}</b><span>${t.description}</span></button>`;
     }).join('');
-    $('camp-weapons').innerHTML = Object.entries(WEAPONS)
-      .map(
-        ([id, w]) =>
-          `<article class="armory-card ${id === context.selectedWeapon ? 'selected' : ''}"><b>${w.name}</b><p>${w.description}</p>${Object.entries(
-            QUALITIES,
-          )
-            .map(([q, v]) => {
-              const points = context.profile.collection[id][q];
-              const owned = ownedQuality(context.profile, id, q);
-              return `<button data-weapon="${id}" data-quality="${q}" style="--quality:${v.color}" ${owned ? '' : 'disabled'} class="quality-pick ${context.selectedWeapon === id && context.selectedQuality === q ? 'equipped' : ''}">${v.name} ×${Math.floor(points / 100)} <small>${amount(points % 100)}/100${context.selectedWeapon === id && context.selectedQuality === q ? ' · 已装备' : ''}</small></button>`;
-            })
-            .join('')}</article>`,
-      )
-      .join('');
+    renderWeaponCollection();
     refreshCollection();
   }
   // 进入营地并暂停战斗预览。

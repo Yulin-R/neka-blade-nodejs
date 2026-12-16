@@ -1,6 +1,9 @@
 // 世界单位碰撞工具：受击框、攻击框、线段扫掠和墙体位移。
 import { clamp } from './core-math.js';
 import { WALL } from '../world/world-defaults.js';
+import { convexHull, polygonBoxOverlap } from './core-polygon.js';
+import { hammerHeadPolygon } from '../weapons/hammer/hammer-geometry.js';
+import { hammerAttackPose } from '../weapons/hammer/hammer-pose.js';
 // Boss torso and head at the renderer's 3x sprite scale; blade and crown are excluded.
 export const hurtbox = (a, radius = a.kind === 'boss' ? 1.1 : a.kind === 'boar' ? 0.75 : 0.4) => ({
   left: a.x - radius,
@@ -182,8 +185,50 @@ function meleeProfile(actor, move, action, phase) {
   };
 }
 
+// A hammer sweeps its visible head silhouette, rather than an unrelated circular proxy.
+export function meleeSweepPolygons(actor, move, action, previousActor = null) {
+  if (move.hitShape !== 'hammer') return [];
+  const previous = previousActor || actor;
+  const firstFrame = Math.max(0, action.t - 1);
+  const before = hammerHeadPolygon(previous, move, action, firstFrame);
+  const after = hammerHeadPolygon(actor, move, action);
+  const movement = Math.hypot(actor.x - previous.x, actor.y - previous.y);
+  // Bound by angular arc length too, so rapid rotations are not undersampled.
+  const firstPose = hammerAttackPose(action, move, firstFrame);
+  const lastPose = hammerAttackPose(action, move);
+  const arc = Math.abs(lastPose.sword + lastPose.lean - firstPose.sword - firstPose.lean) * 2.2;
+  const span = Math.max(...before.map((p, i) => Math.hypot(after[i].x - p.x, after[i].y - p.y)));
+  const count = Math.max(1, Math.ceil((Math.max(arc, span) + movement) / 0.04));
+  const swept = [];
+  let old = before;
+  for (let i = 1; i <= count; i++) {
+    const t = i / count;
+    const next = hammerHeadPolygon(
+      interpolateActor(actor, previous, t),
+      move,
+      action,
+      firstFrame + t,
+    );
+    swept.push(convexHull([...old, ...next]));
+    old = next;
+  }
+  return swept;
+}
+
+function polygonSegments(polygon) {
+  return polygon.map((point, i) => {
+    const next = polygon[(i + 1) % polygon.length];
+    return { x0: point.x, y0: point.y, x1: next.x, y1: next.y, radius: 0 };
+  });
+}
+
 // 暴露单一姿态线段，用于几何预览和离线调试。
 export function meleeSegments(actor, move, action, phase = 1) {
+  if (move.hitShape === 'hammer') {
+    return polygonSegments(
+      hammerHeadPolygon(actor, move, action, move.start - 1 + move.active * clamp(phase, 0, 1)),
+    );
+  }
   const profile = meleeProfile(actor, move, action, clamp(phase, 0, 1));
   return [
     {
@@ -198,6 +243,9 @@ export function meleeSegments(actor, move, action, phase = 1) {
 
 // 由前一逻辑帧到当前逻辑帧生成扫掠胶囊，覆盖踏步和移动造成的位移。
 export function meleeSweepSegments(actor, move, action, previousActor = null) {
+  if (move.hitShape === 'hammer') {
+    return meleeSweepPolygons(actor, move, action, previousActor).flatMap(polygonSegments);
+  }
   const active = Math.max(1, move.active);
   const phaseStart = clamp((action.t - move.start) / active, 0, 1);
   const phaseEnd = clamp((action.t - move.start + 1) / active, 0, 1);
@@ -272,6 +320,11 @@ export function meleeShapeOverlap(actor, move, action, targetBox, previousActor 
     meleeAttackEnvelope(actor, move, action, previousActor),
   );
   if (!boundedTarget) return false;
+  if (move.hitShape === 'hammer') {
+    return meleeSweepPolygons(actor, move, action, previousActor).some((polygon) =>
+      polygonBoxOverlap(polygon, boundedTarget),
+    );
+  }
   return meleeSweepSegments(actor, move, action, previousActor).some((segment) =>
     capsuleBoxOverlap(
       segment.x0,
