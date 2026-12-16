@@ -15,8 +15,7 @@ export const HAMMER_MOVES = {
       // 前方判定距离（世界单位）
       range: 2,
       maxTargets: 1,
-      hitShape: 'slam',
-      thickness: 0.38,
+      hitShape: 'hammer',
       // 相对攻击中心的纵向下界
       low: -0.9,
       // 相对攻击中心的纵向上界
@@ -38,8 +37,7 @@ export const HAMMER_MOVES = {
       // 前方判定距离（世界单位）
       range: 2,
       maxTargets: 1,
-      hitShape: 'slam',
-      thickness: 0.38,
+      hitShape: 'hammer',
       // 相对攻击中心的纵向下界
       low: -0.9,
       // 相对攻击中心的纵向上界
@@ -61,8 +59,7 @@ export const HAMMER_MOVES = {
       // 前方判定距离（世界单位）
       range: 2,
       maxTargets: 1,
-      hitShape: 'slam',
-      thickness: 0.42,
+      hitShape: 'hammer',
       // 相对攻击中心的纵向下界
       low: -1.2,
       // 相对攻击中心的纵向上界
@@ -84,8 +81,7 @@ export const HAMMER_MOVES = {
       // 前方判定距离（世界单位）
       range: 2.8,
       maxTargets: 2,
-      hitShape: 'slam',
-      thickness: 0.52,
+      hitShape: 'hammer',
       // 相对攻击中心的纵向下界
       low: -1,
       // 相对攻击中心的纵向上界
@@ -104,6 +100,11 @@ export const weaponData = {
     name: '裂岩重锤',
     description: '缓慢重砸 · 轻破盾重碎盾卫',
   },
+  tags: [
+    'type_combat:melee', // 战斗类别：近战
+    'type_family:hammer', // 武器大类：锤类
+    'type_weapon:heavy_hammer', // 武器细类：重锤
+  ],
   moves: HAMMER_MOVES,
 };
 export const weaponGuide = {

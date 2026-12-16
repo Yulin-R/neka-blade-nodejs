@@ -100,6 +100,11 @@ export const weaponData = {
     name: '风针细剑',
     description: '短幅快劈 · 远距直线贯穿',
   },
+  tags: [
+    'type_combat:melee', // 战斗类别：近战
+    'type_family:sword', // 武器大类：剑类
+    'type_weapon:rapier', // 武器细类：细剑
+  ],
   moves: RAPIER_MOVES,
 };
 export const weaponGuide = {

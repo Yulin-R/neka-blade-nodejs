@@ -9,7 +9,9 @@ import { weaponData as bow, weaponGuide as bowGuide } from './bow/bow-data.js';
 import { weaponData as staff, weaponGuide as staffGuide } from './staff/staff-data.js';
 import { weaponData as rapier, weaponGuide as rapierGuide } from './rapier/rapier-data.js';
 import { weaponData as hammer, weaponGuide as hammerGuide } from './hammer/hammer-data.js';
+import { validateWeaponTags } from './weapon-tags.js';
 export const WEAPONS = { blade, glaive, bow, staff, rapier, hammer };
+validateWeaponTags(WEAPONS);
 export const WEAPON_GUIDES = {
   blade: bladeGuide,
   glaive: glaiveGuide,

@@ -3,6 +3,7 @@ import { motionFor } from '../../weapons/shared/weapon-motion.js';
 import { movesFor, shotAim } from '../../weapons/weapons-index.js';
 import { clamp, mix, ease } from '../../rendering/render-math.js';
 import { applyRapierThrust } from '../../weapons/rapier/rapier-pose.js';
+import { hammerAttackPose } from '../../weapons/hammer/hammer-pose.js';
 // Pose time follows the simulation action, so hitstop and pause freeze the blade.
 // 使用动作时钟计算纯表现姿态，暂停和停顿时自然冻结。
 export function heroPose(p, frame) {
@@ -111,6 +112,11 @@ export function heroPose(p, frame) {
     pose.cast = !release ? draw : 0;
   } else if (m.thrust) {
     applyRapierThrust(pose, p, a, m, rest);
+  } else if (m.range && p.weapon === 'hammer') {
+    Object.assign(pose, hammerAttackPose(a, m));
+    if (p.grounded) {
+      Object.assign(pose, { frontFootX: 6, frontFootY: 0, backFootX: -6, backFootY: 0 });
+    }
   } else if (m.range) {
     const t = a.t;
     const raised = motion.raised;

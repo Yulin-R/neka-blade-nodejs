@@ -98,6 +98,11 @@ export const weaponData = {
     name: '巡行刀',
     description: '快速连斩 · 灵活反弹',
   },
+  tags: [
+    'type_combat:melee', // 战斗类别：近战
+    'type_family:blade', // 武器大类：刀类
+    'type_weapon:blade', // 武器细类：刀
+  ],
   moves: MOVES,
 };
 export const weaponGuide = {
